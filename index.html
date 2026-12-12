@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WhatsApp Link Maker — free wa.me link generator</title>
+<meta name="description" content="Make a free WhatsApp chat link (wa.me) with a pre-filled message. No sign-up, works in your browser, nothing is uploaded.">
+<style>
+:root{--ink:#1d2b1f;--paper:#f6f3ea;--green:#1faa55;--green-d:#128c4a;--card:#fffdf7;--line:#ddd6c4;--muted:#5d6b5e}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:640px;margin:auto;padding:48px 20px 64px}
+h1{font-size:clamp(30px,6vw,44px);line-height:1.08;margin:0 0 10px;letter-spacing:-.02em}
+.lede{color:var(--muted);margin:0 0 28px}
+.card{background:var(--card);border:2px solid var(--ink);border-radius:16px;padding:22px;box-shadow:6px 6px 0 var(--ink)}
+label{display:block;font-weight:700;font-size:14px;margin:16px 0 6px}
+label:first-child{margin-top:0}
+input,textarea{width:100%;padding:12px;border:1.5px solid var(--line);border-radius:10px;font:inherit;background:#fff}
+input:focus,textarea:focus{outline:3px solid #1faa5544;border-color:var(--green)}
+.hint{font-size:13px;color:var(--muted);margin-top:5px}
+.out{margin-top:20px;background:#eaf7ee;border:1.5px dashed var(--green-d);border-radius:10px;padding:12px;word-break:break-all;font-size:14px;min-height:48px}
+.row{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+button,a.btn{flex:1;min-height:48px;display:grid;place-items:center;border-radius:10px;border:2px solid var(--ink);font:inherit;font-weight:700;cursor:pointer;text-decoration:none;color:var(--ink);background:#fff;padding:0 16px}
+button.primary{background:var(--green);color:#fff}
+button:active,a.btn:active{transform:translate(2px,2px)}
+.err{color:#b3261e;font-size:14px;min-height:20px;margin-top:10px}
+footer{color:var(--muted);font-size:13px;margin-top:28px}
+</style>
+</head>
+<body>
+<main>
+<h1>WhatsApp Link Maker</h1>
+<p class="lede">Type a number, write the first message, copy the link. Anyone who taps it opens a WhatsApp chat with you, message already typed. Free, no sign-up, nothing leaves your browser.</p>
+<div class="card">
+<label for="phone">WhatsApp number</label>
+<input id="phone" inputmode="tel" placeholder="0300 1234567 or +92 300 1234567" autocomplete="tel">
+<div class="hint">Pakistani 03 numbers are converted to +92 automatically. Other countries: include the country code.</div>
+<label for="msg">Pre-filled message (optional)</label>
+<textarea id="msg" rows="3" placeholder="Assalam o Alaikum, I want to order..."></textarea>
+<div class="out" id="out" aria-live="polite">Your link will appear here</div>
+<div class="err" id="err"></div>
+<div class="row">
+<button class="primary" id="copy" type="button">Copy link</button>
+<a class="btn" id="open" href="#" target="_blank" rel="noopener">Test it</a>
+</div>
+</div>
+<footer>Built by <a href="https://github.com/mhussain-codes">Hussain Awan</a> · Hussain Web Solutions · MIT licensed</footer>
+</main>
+<script>
+const phone=document.getElementById('phone'),msg=document.getElementById('msg'),out=document.getElementById('out'),err=document.getElementById('err'),open=document.getElementById('open'),copy=document.getElementById('copy');
+function normalize(raw){
+  let d=raw.replace(/[^\d+]/g,'');
+  if(d.startsWith('+'))d=d.slice(1);
+  if(d.startsWith('00'))d=d.slice(2);
+  if(d.startsWith('03')&&d.length===11)d='92'+d.slice(1);
+  return d;
+}
+function build(){
+  const d=normalize(phone.value.trim());
+  err.textContent='';
+  if(!d){out.textContent='Your link will appear here';open.href='#';return '';}
+  if(!/^\d{10,15}$/.test(d)){err.textContent='That number does not look complete. Check the digits and country code.';out.textContent='Your link will appear here';open.href='#';return '';}
+  const text=msg.value.trim();
+  const link='https://wa.me/'+d+(text?'?text='+encodeURIComponent(text):'');
+  out.textContent=link;open.href=link;return link;
+}
+phone.addEventListener('input',build);msg.addEventListener('input',build);
+copy.addEventListener('click',async()=>{
+  const link=build();
+  if(!link){err.textContent='Add a valid number first.';return;}
+  try{await navigator.clipboard.writeText(link);copy.textContent='Copied!';}
+  catch{copy.textContent='Copy failed, select the link above';}
+  setTimeout(()=>copy.textContent='Copy link',1800);
+});
+</script>
+</body>
+</html>
