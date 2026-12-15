@@ -36,6 +36,12 @@ footer{color:var(--muted);font-size:13px;margin-top:28px}
 <div class="hint">Pakistani 03 numbers are converted to +92 automatically. Other countries: include the country code.</div>
 <label for="msg">Pre-filled message (optional)</label>
 <textarea id="msg" rows="3" placeholder="Assalam o Alaikum, I want to order..."></textarea>
+<div class="hint">Start from a ready message, then edit it:</div>
+<div class="row" id="templates">
+<button type="button" data-template="Assalam o Alaikum, I want to order this product. Please share price and delivery details.">Order</button>
+<button type="button" data-template="Assalam o Alaikum, what is the price of this? Is it available?">Price inquiry</button>
+<button type="button" data-template="Assalam o Alaikum, I want to book an appointment. Please share available times.">Booking</button>
+</div>
 <div class="out" id="out" aria-live="polite">Your link will appear here</div>
 <div class="err" id="err"></div>
 <div class="row">
@@ -52,6 +58,7 @@ function normalize(raw){
   if(d.startsWith('+'))d=d.slice(1);
   if(d.startsWith('00'))d=d.slice(2);
   if(d.startsWith('03')&&d.length===11)d='92'+d.slice(1);
+  if(d.startsWith('920')&&d.length===13)d='92'+d.slice(3);
   return d;
 }
 function build(){
@@ -64,6 +71,7 @@ function build(){
   out.textContent=link;open.href=link;return link;
 }
 phone.addEventListener('input',build);msg.addEventListener('input',build);
+document.querySelectorAll('#templates button').forEach(b=>b.addEventListener('click',()=>{msg.value=b.dataset.template;build();msg.focus();}));
 copy.addEventListener('click',async()=>{
   const link=build();
   if(!link){err.textContent='Add a valid number first.';return;}
